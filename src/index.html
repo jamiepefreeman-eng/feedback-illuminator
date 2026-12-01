@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self' blob: mediastream:" />
+  <title>Feedback Illuminator</title>
+  <link rel="icon" href="../assets/FC_Emblem.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../assets/FC_Emblem.png" alt="" />
+      <div>
+        <div class="app-name">FEEDBACK <span>ILLUMINATOR</span></div>
+        <div class="app-sub">FREEMAN CREATIVE</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button data-tab="feedback" class="on">Feedback</button>
+      <button data-tab="autoeq">Auto-EQ</button>
+      <button data-tab="gen">Generator</button>
+      <button data-tab="console">Console</button>
+    </nav>
+    <div class="grow"></div>
+    <div class="fb-alert" id="fbAlert" hidden>
+      <span class="fb-alert-text" id="fbAlertText"></span>
+      <button class="btn small fb-apply" id="fbAlertApply" title="Notch it (N)">Notch it</button>
+      <button class="row-btn" id="fbAlertIgnore" title="Ignore for a minute (X)">✕</button>
+    </div>
+    <span class="pill playing" id="genPill" hidden><span class="dot"></span><span id="genPillText"></span><button class="row-btn" id="genStopTop" title="Stop (Esc)">■</button></span>
+    <span class="pill" id="fbPill"><span class="dot"></span><span id="fbPillText">Feedback off</span></span>
+    <button class="btn" id="btnFreezeTop" title="Stop all automatic changes (F)">Freeze</button>
+    <span class="pill" id="deskPill"><span class="dot"></span><span id="deskPillText">No console</span></span>
+  </header>
+
+  <main>
+    <!-- ───────── Feedback ───────── -->
+    <section class="tab" id="tab-feedback">
+      <div class="split">
+        <div class="pane-main">
+          <div class="toolrow">
+            <div class="seg" id="fbModeSeg">
+              <button data-mode="off">Off</button>
+              <button data-mode="suggest" title="Shows rings; you decide">Suggest</button>
+              <button data-mode="live" title="Notches rings by itself during the event">Live</button>
+              <button data-mode="ringout" title="Before the event: raise the mics slowly and let it find the rings">Ring-out</button>
+            </div>
+            <label class="chk"><input type="checkbox" id="fbFreeze" /> Freeze</label>
+            <button class="btn" id="fbMicChange" title="Someone just unmuted a mic or changed a scene: listen harder for 3 s (M)">Mic change</button>
+            <span class="grow"></span>
+            <span class="dim small" id="fbStatusLine"></span>
+          </div>
+          <canvas id="fbSpectrum" class="fb-spectrum"></canvas>
+          <div class="legend"><span class="warn">● warning</span><span class="bad">● feedback</span><span class="notch">▼ notch on the desk</span><span class="ref">— test signal / playback</span></div>
+          <div class="fb-lists">
+            <div>
+              <h4>NOTCHES ON MAIN LR</h4>
+              <div id="fbNotches" class="table"></div>
+              <div class="btnrow">
+                <button class="btn ghost small" id="fbClearLive">Clear live notches</button>
+                <button class="btn ghost small" id="fbClearAll">Clear all</button>
+              </div>
+            </div>
+            <div>
+              <h4>ACTIVITY</h4>
+              <div id="fbLog" class="log"></div>
+            </div>
+          </div>
+        </div>
+        <aside class="pane-side">
+          <h4>LISTEN TO</h4>
+          <select id="fbDevice"></select>
+          <div class="row"><label>Channel</label><select id="fbChannel"><option value="sum">L + R</option><option value="0">Left (1)</option><option value="1">Right (2)</option></select></div>
+          <div class="row" id="fbRefRow"><label title="Feed your playback (tracks, video) into the other side so it’s never mistaken for feedback">Playback ref.</label><select id="fbRefChannel"><option value="none">None</option><option value="0">Left (1)</option><option value="1">Right (2)</option></select></div>
+          <div class="meter"><div class="meter-fill" id="fbInMeter"></div></div>
+          <p class="hint">Send the desk’s Main L/R to this computer (X32 USB card outputs 1–2, or an audio interface) and pick it here.</p>
+
+          <div class="sim-box" id="fbSim" hidden>
+            <h4>PRACTICE ROOM</h4>
+            <div class="row"><label>Mic level</label><input type="range" id="fbSimGain" min="0" max="100" step="1" value="35" /><span class="mono val" id="fbSimGainV"></span></div>
+            <label class="chk"><input type="checkbox" id="fbSimListen" /> Let me hear the room (quietly)</label>
+            <p class="hint">A simulated room with real feedback. Raise the mic level until it rings and watch the engine find and notch it.</p>
+          </div>
+
+          <h4>SENSITIVITY</h4>
+          <div class="row"><span class="dim small">calm</span><input type="range" id="fbSens" min="0" max="1" step="0.05" /><span class="dim small">keen</span></div>
+
+          <h4>MAIN LR EQ BANDS IT MAY USE</h4>
+          <div class="bands" id="fbBands"></div>
+          <div class="desk-note" id="fbDesk"></div>
+
+          <h4>SAVED RING-OUTS</h4>
+          <div class="row"><select id="fbSetSel"></select></div>
+          <div class="btnrow">
+            <button class="btn small" id="fbSetLoad">Load onto desk</button>
+            <button class="btn ghost small" id="fbSetDel">Delete</button>
+          </div>
+          <div class="row" style="margin-top:8px"><input type="text" id="fbSetName" placeholder="Name, e.g. Sunday – main hall" /><button class="btn small" id="fbSetSave">Save</button></div>
+          <p class="hint">Saves the rung-out notches (Ring-out mode, or a live notch you pressed Keep on) for this venue or band.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ───────── Auto-EQ ───────── -->
+    <section class="tab" id="tab-autoeq" hidden>
+      <div class="split">
+        <div class="pane-main">
+          <div class="toolrow">
+            <button class="btn primary big" id="aqRun">▶ Run test</button>
+            <button class="btn" id="aqStop" title="Esc">■ Stop</button>
+            <span class="sep"></span>
+            <button class="btn" id="aqApply">Apply</button>
+            <button class="btn" id="aqVerify" title="Measure again with the new EQ in">Verify</button>
+            <button class="btn ghost" id="aqUndo">Undo</button>
+            <span class="grow"></span>
+          </div>
+          <div class="progress" id="aqProg"><div id="aqProgFill"></div></div>
+          <div class="phase"><span id="aqPhase"></span></div>
+          <div class="prompt" id="aqPrompt" hidden><span>Move the measurement mic to the next seat, then:</span><button class="btn primary" id="aqContinue">Continue</button></div>
+          <canvas id="aqChart" class="aq-chart"></canvas>
+          <div class="legend"><span class="meas">— measured</span><span class="tgt">- - target</span><span class="eq">— EQ</span><span class="pred">- - predicted</span><span class="ver">— verified</span></div>
+          <div class="aq-bottom">
+            <div>
+              <h4>PROPOSED EQ</h4>
+              <div id="aqResult" class="table"></div>
+              <div class="dim small" id="aqSummary"></div>
+            </div>
+            <div class="how">
+              <h4>HOW IT WORKS</h4>
+              <ol>
+                <li>It remembers your EQ, then flattens only the bands it’s allowed to use.</li>
+                <li>It listens to the room’s background noise, then plays the test signal and measures it.</li>
+                <li>It compares what the mic heard with what it played, and fits bells/shelves to reach the target curve — cutting first, boosting no more than you allow.</li>
+                <li>It sends the bands to the console. <b>Verify</b> measures again; <b>Undo</b> puts everything back.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+        <aside class="pane-side aq-side">
+          <h4>TEST WHERE</h4>
+          <div class="seg full" id="aqWhereSeg">
+            <button data-where="sim">Practice room</button>
+            <button data-where="real">Real system</button>
+          </div>
+          <div id="aqSimNote" class="sim-box">
+            <p class="hint" style="margin-top:0">A simulated room that’s boomy, honky around 300 Hz, dips at 2.5 kHz and is dull on top. Try Auto-EQ here first — nothing reaches your desk.</p>
+            <label class="chk"><input type="checkbox" id="aqSimListen" /> Let me hear the room (quietly)</label>
+          </div>
+          <div id="aqReal" hidden>
+            <div class="row"><label>Play out of</label><select id="aqOut"></select></div>
+            <div class="row"><label>Measure mic</label><select id="aqMic"></select></div>
+            <div class="row"><label>Mic channel</label><select id="aqMicCh"><option value="sum">L + R</option><option value="0">Left (1)</option><option value="1">Right (2)</option></select></div>
+            <p class="hint">Plug the computer’s output into a console channel routed to the system, and a measurement mic (flat, omni) into an interface, pointed up at ear height in the seats.</p>
+            <div class="row"><label>Console EQ</label><select id="aqTarget"></select></div>
+          </div>
+          <h4>BANDS AUTO-EQ MAY USE</h4>
+          <div class="bands" id="aqBandSel"></div>
+          <div class="hint" id="aqLockNote" hidden></div>
+          <h4>TEST</h4>
+          <div class="row"><label>Target</label><select id="aqCurve"></select></div>
+          <div class="row"><label>Signal</label><select id="aqSignal"></select></div>
+          <div class="row"><label>Level</label><input type="range" id="aqLevel" min="-60" max="-12" step="1" /><span class="mono val" id="aqLevelV"></span></div>
+          <div class="row"><label>Measure for</label><select id="aqSecs"><option value="4">4 s</option><option value="6">6 s</option><option value="10">10 s</option><option value="15">15 s</option></select></div>
+          <div class="row"><label>Mic positions</label><select id="aqPositions"><option value="1">1 (quick)</option><option value="2">2</option><option value="3">3 (recommended)</option><option value="4">4</option><option value="5">5</option></select></div>
+          <h4>LIMITS</h4>
+          <div class="row"><label>Strength</label><input type="range" id="aqStrength" min="0.4" max="1" step="0.05" /><span class="mono val" id="aqStrengthV"></span></div>
+          <div class="row"><label>Deepest cut</label><select id="aqMaxCut"><option value="-6">−6 dB</option><option value="-9">−9 dB</option><option value="-12">−12 dB</option></select></div>
+          <div class="row"><label>Most boost</label><select id="aqMaxBoost"><option value="0">none</option><option value="2">+2 dB</option><option value="3">+3 dB</option><option value="4">+4 dB</option><option value="6">+6 dB</option></select></div>
+          <div class="row"><label>Lowest</label><select id="aqLo"><option value="40">40 Hz</option><option value="60">60 Hz</option><option value="80">80 Hz</option><option value="120">120 Hz</option></select></div>
+          <div class="row"><label>Highest</label><select id="aqHi"><option value="8000">8 kHz</option><option value="12000">12 kHz</option><option value="16000">16 kHz</option></select></div>
+          <label class="chk"><input type="checkbox" id="aqAuto" /> Send to the console as soon as it’s done</label>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ───────── Generator ───────── -->
+    <section class="tab" id="tab-gen" hidden>
+      <div class="card narrow">
+        <h3>Signal generator</h3>
+        <div class="row"><label>Signal</label><select id="genType"></select></div>
+        <div id="genFreqRow">
+          <div class="row"><label>Frequency</label><input type="range" id="genFreq" min="0" max="1" step="0.001" /><input type="number" id="genFreqN" class="num" min="20" max="20000" /><span class="dim">Hz</span></div>
+          <div class="quick" id="genFreqQuick"><button class="btn small" data-f="63">63</button><button class="btn small" data-f="125">125</button><button class="btn small" data-f="250">250</button><button class="btn small" data-f="500">500</button><button class="btn small" data-f="1000">1k</button><button class="btn small" data-f="2000">2k</button><button class="btn small" data-f="4000">4k</button><button class="btn small" data-f="8000">8k</button></div>
+        </div>
+        <div class="row"><label>Level</label><input type="range" id="genLevel" min="-60" max="-6" step="1" /><span class="mono val" id="genLevelV"></span></div>
+        <div class="row"><label>Play out of</label><select id="genOut"></select></div>
+        <p class="hint" id="genSimNote" hidden>Playing into the practice room — watch the Feedback tab’s spectrum.</p>
+        <button class="btn primary huge" id="genPlay">▶ Play</button>
+        <p class="hint">Fades in over a second so it never slams the PA. <kbd>Esc</kbd> stops it from any screen. The feedback engine knows this is our own signal and never notches it.</p>
+      </div>
+    </section>
+
+    <!-- ───────── Console ───────── -->
+    <section class="tab" id="tab-console" hidden>
+      <div class="card narrow">
+        <h3>Sound console</h3>
+        <div class="row"><label>Console</label><select id="conBoard"><option value="x32">Behringer X32 / Midas M32</option><option value="xair">Behringer X Air / Midas MR</option></select></div>
+        <div class="row"><label>IP address</label><input type="text" id="conIp" placeholder="192.168.1.50" /><button class="btn" id="conFind">Find</button><button class="btn primary" id="conConnect">Connect</button></div>
+        <div class="found" id="conFound"></div>
+        <div class="con-state" id="conState"></div>
+        <hr />
+        <h4>WHAT GOES WHERE</h4>
+        <ul class="tips">
+          <li><b>Feedback engine</b> listens to Main L/R (USB card outputs 1–2 on an X32, or an interface) and puts its notches on <b>Main LR EQ</b> bands 4–6 by default.</li>
+          <li><b>Auto-EQ</b> uses the Main LR bands the feedback engine doesn’t (1–3 by default), or any mix bus or matrix — handy for wedges and in-ear mixes.</li>
+          <li>Everything Auto-EQ changes can be undone, and the practice room never touches the desk.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot"><span class="dim">Freeman Creative · Feedback Illuminator <span id="appVer"></span></span><span class="grow"></span><span class="dim small"><kbd>F</kbd> freeze · <kbd>N</kbd> notch it · <kbd>X</kbd> ignore · <kbd>M</kbd> mic change · <kbd>Esc</kbd> stop test signal</span></footer>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="common.js"></script>
+  <script src="feedback/fb-core.js"></script>
+  <script src="autoeq/autoeq-core.js"></script>
+  <script src="sim.js"></script>
+  <script src="gen.js"></script>
+  <script src="feedback/fb-ui.js"></script>
+  <script src="autoeq/autoeq-ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

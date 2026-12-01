@@ -1,0 +1,78 @@
+{
+  "name": "feedback-illuminator",
+  "productName": "Feedback Illuminator",
+  "version": "1.0.0",
+  "description": "Find and stop feedback, and auto-EQ a room — by Freeman Creative",
+  "author": "Freeman Creative",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "test": "node test/fb-core.test.js && node test/autoeq-core.test.js && node test/console.test.js"
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.freemancreative.feedbackilluminator",
+    "productName": "Feedback Illuminator",
+    "copyright": "© 2026 Freeman Creative",
+    "files": [
+      "main.js",
+      "preload.js",
+      "console.js",
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "assets/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "Feedback-Illuminator-${version}-mac.${ext}",
+      "target": [
+        {
+          "target": "pkg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "Feedback Illuminator talks to your sound console on your local network to set its EQ.",
+        "NSMicrophoneUsageDescription": "Feedback Illuminator listens to your mixer's main output to find feedback, and to a measurement mic to auto-EQ the room."
+      }
+    },
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Feedback Illuminator",
+      "artifactName": "Feedback-Illuminator-${version}-setup.${ext}"
+    },
+    "pkg": {
+      "installLocation": "/Applications",
+      "isRelocatable": false,
+      "identity": null,
+      "artifactName": "Feedback-Illuminator-${version}-mac.${ext}"
+    }
+  }
+}

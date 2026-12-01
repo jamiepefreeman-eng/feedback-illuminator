@@ -1,0 +1,88 @@
+# Builds the Mac and Windows installers on GitHub's own Mac and Windows machines
+# and attaches them to a GitHub Release, so nobody has to install Node.
+#
+# Runs automatically on every change pushed to main (except documentation-only
+# changes), or by hand: GitHub > Actions > "Build installers" > "Run workflow".
+# The Release is named after the version in package.json; rebuilding the same
+# version replaces its installers with the newest build.
+# Takes about 5-10 minutes. Results: GitHub > Releases > "Feedback Illuminator v<version>".
+
+name: Build installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+
+concurrency:
+  group: installers-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # needed to create the Release and upload the installers
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install packages
+        run: npm install --no-audit --no-fund
+
+      - name: Run the tests (feedback detector, Auto-EQ, console)
+        run: npm test
+
+      - name: Build installer
+        run: npx electron-builder --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ runner.os }}
+          path: |
+            dist/*.pkg
+            dist/*-setup.exe
+          if-no-files-found: error
+
+  release:
+    needs: build
+    # Publish whatever built, so a busy GitHub Mac queue doesn't hold back Windows.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Publish the Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          name: Feedback Illuminator v${{ steps.v.outputs.version }}
+          make_latest: true
+          files: out/*
+          body: |
+            Download the installer for your computer below (under "Assets"):
+            * Mac: the file ending in **-mac.pkg** (Apple Silicon and Intel)
+            * Windows: the file ending in **-setup.exe**
+
+            First-time opening steps are in INSTALL.md in the project.
