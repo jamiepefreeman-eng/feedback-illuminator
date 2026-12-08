@@ -1,4 +1,4 @@
-// Feedback Illuminator — shared helpers, audio context, console state
+// Feedback Fixer — shared helpers, audio context, console state
 // Freeman Creative · 2026
 (function () {
   'use strict';

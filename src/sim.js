@@ -1,4 +1,4 @@
-// Feedback Illuminator — Practice room
+// Feedback Fixer — Practice room
 // A simulated system with a real feedback loop AND a room that colours the sound,
 // so both the feedback engine and Auto-EQ can be tried without touching a desk.
 //

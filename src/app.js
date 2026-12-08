@@ -1,4 +1,4 @@
-// Feedback Illuminator — tabs, console connection, signal generator screen, keyboard
+// Feedback Fixer — tabs, console connection, signal generator screen, keyboard
 // Freeman Creative · 2026
 (function () {
   'use strict';

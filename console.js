@@ -1,4 +1,4 @@
-// Feedback Illuminator — sound console control over OSC (UDP)
+// Feedback Fixer — sound console control over OSC (UDP)
 // (shared design with FC Theatre)
 // Supports Behringer/Midas X32, M32 (port 10023) and X Air XR12/XR16/XR18/MR18 (port 10024).
 // No external dependencies.

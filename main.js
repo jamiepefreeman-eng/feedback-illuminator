@@ -1,4 +1,4 @@
-// Feedback Illuminator — Electron main process
+// Feedback Fixer — Electron main process
 // Freeman Creative · 2026
 
 const { app, BrowserWindow, ipcMain, shell, Menu, session, systemPreferences } = require('electron');
@@ -15,7 +15,7 @@ function createWindow() {
     minWidth: 1080,
     minHeight: 680,
     backgroundColor: '#121212',
-    title: 'Feedback Illuminator',
+    title: 'Feedback Fixer',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
     webPreferences: {

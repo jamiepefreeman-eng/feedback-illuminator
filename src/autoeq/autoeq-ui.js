@@ -1,4 +1,4 @@
-// Feedback Illuminator — Auto-EQ: play a test signal, measure the room, set the console's EQ.
+// Feedback Fixer — Auto-EQ: play a test signal, measure the room, set the console's EQ.
 //
 // 1. remember what the chosen EQ bands are set to now (for Undo) and flatten them
 // 2. listen to the room's background noise for 2 s

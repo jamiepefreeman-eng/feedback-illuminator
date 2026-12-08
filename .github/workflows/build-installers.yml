@@ -5,7 +5,7 @@
 # changes), or by hand: GitHub > Actions > "Build installers" > "Run workflow".
 # The Release is named after the version in package.json; rebuilding the same
 # version replaces its installers with the newest build.
-# Takes about 5-10 minutes. Results: GitHub > Releases > "Feedback Illuminator v<version>".
+# Takes about 5-10 minutes. Results: GitHub > Releases > "Feedback Fixer v<version>".
 
 name: Build installers
 
@@ -77,7 +77,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.v.outputs.version }}
-          name: Feedback Illuminator v${{ steps.v.outputs.version }}
+          name: Feedback Fixer v${{ steps.v.outputs.version }}
           make_latest: true
           files: out/*
           body: |

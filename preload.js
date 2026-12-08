@@ -1,4 +1,4 @@
-// Feedback Illuminator — safe bridge between the window and the system
+// Feedback Fixer — safe bridge between the window and the system
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('fc', {

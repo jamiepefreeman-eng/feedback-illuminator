@@ -1,4 +1,4 @@
-# Feedback Illuminator
+# Feedback Fixer
 
 Find and stop feedback, and auto-EQ a room. By Freeman Creative.
 

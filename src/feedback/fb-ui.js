@@ -1,4 +1,4 @@
-// Feedback Illuminator — anti-feedback engine: input, modes, desk control, practice room, screen.
+// Feedback Fixer — anti-feedback engine: input, modes, desk control, practice room, screen.
 // Same engine as FC Theatre; the detection itself lives in fb-core.js (pure DSP).
 (function () {
   'use strict';

@@ -1,4 +1,4 @@
-/* Feedback Illuminator — Freeman Creative */
+/* Feedback Fixer — Freeman Creative */
 :root {
   --bg: #121212;
   --bg2: #171717;
@@ -67,10 +67,10 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px;
 .topbar button, .topbar select, .topbar .pill, .topbar .fb-alert { -webkit-app-region: no-drag; }
 body.mac .topbar { padding-left: 84px; }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand img { width: 34px; height: 34px; }
+.brand img { width: 38px; height: 38px; }
 .app-name { font-weight: 800; letter-spacing: .16em; font-size: 13px; }
 .app-name span { color: var(--orange); }
-.app-sub { font-size: 9px; letter-spacing: .3em; color: var(--dim2); margin-top: 2px; }
+.app-sub { font-size: 10px; letter-spacing: .04em; color: var(--dim); margin-top: 2px; font-style: italic; }
 .tabs { display: flex; gap: 2px; margin-left: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
 .tabs button { background: transparent; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; color: var(--dim); font-weight: 600; }
 .tabs button:hover { color: var(--text); }
@@ -159,6 +159,5 @@ main { flex: 1; min-height: 0; overflow: hidden; }
 .toast.err { border-left-color: var(--red); }
 
 @media (max-width: 1250px) {
-  .app-sub { display: none; }
   .fb-lists, .aq-bottom { grid-template-columns: 1fr; }
 }

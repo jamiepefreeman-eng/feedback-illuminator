@@ -1,4 +1,4 @@
-// Feedback Illuminator — Signal generator (pink, white, brown noise, sine tone, log sweep)
+// Feedback Fixer — Signal generator (pink, white, brown noise, sine tone, log sweep)
 // Used on its own (Generator tab) and by Auto-EQ. Plays into the chosen output device,
 // or into the practice room. `tap` carries exactly what we play, for measuring against.
 (function () {

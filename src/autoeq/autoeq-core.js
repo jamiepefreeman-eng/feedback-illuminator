@@ -1,4 +1,4 @@
-// Feedback Illuminator — Auto-EQ core
+// Feedback Fixer — Auto-EQ core
 // Pure maths: no DOM, no Web Audio. Runs in the app and in Node tests.
 //
 //   Measurement  — averages the measurement mic against the test signal we play

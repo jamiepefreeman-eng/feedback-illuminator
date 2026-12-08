@@ -1,7 +1,7 @@
 {
-  "name": "feedback-illuminator",
-  "productName": "Feedback Illuminator",
-  "version": "1.0.0",
+  "name": "feedback-fixer",
+  "productName": "Feedback Fixer",
+  "version": "1.1.0",
   "description": "Find and stop feedback, and auto-EQ a room — by Freeman Creative",
   "author": "Freeman Creative",
   "license": "UNLICENSED",
@@ -18,8 +18,8 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "com.freemancreative.feedbackilluminator",
-    "productName": "Feedback Illuminator",
+    "appId": "com.freemancreative.feedbackfixer",
+    "productName": "Feedback Fixer",
     "copyright": "© 2026 Freeman Creative",
     "files": [
       "main.js",
@@ -30,11 +30,11 @@
     ],
     "mac": {
       "category": "public.app-category.music",
-      "icon": "assets/icon.png",
+      "icon": "assets/icon.icns",
       "identity": "-",
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
-      "artifactName": "Feedback-Illuminator-${version}-mac.${ext}",
+      "artifactName": "Feedback-Fixer-${version}-mac.${ext}",
       "target": [
         {
           "target": "pkg",
@@ -44,12 +44,12 @@
         }
       ],
       "extendInfo": {
-        "NSLocalNetworkUsageDescription": "Feedback Illuminator talks to your sound console on your local network to set its EQ.",
-        "NSMicrophoneUsageDescription": "Feedback Illuminator listens to your mixer's main output to find feedback, and to a measurement mic to auto-EQ the room."
+        "NSLocalNetworkUsageDescription": "Feedback Fixer talks to your sound console on your local network to set its EQ.",
+        "NSMicrophoneUsageDescription": "Feedback Fixer listens to your mixer's main output to find feedback, and to a measurement mic to auto-EQ the room."
       }
     },
     "win": {
-      "icon": "assets/icon.png",
+      "icon": "assets/icon.ico",
       "target": [
         {
           "target": "nsis",
@@ -65,14 +65,14 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Feedback Illuminator",
-      "artifactName": "Feedback-Illuminator-${version}-setup.${ext}"
+      "shortcutName": "Feedback Fixer",
+      "artifactName": "Feedback-Fixer-${version}-setup.${ext}"
     },
     "pkg": {
       "installLocation": "/Applications",
       "isRelocatable": false,
       "identity": null,
-      "artifactName": "Feedback-Illuminator-${version}-mac.${ext}"
+      "artifactName": "Feedback-Fixer-${version}-mac.${ext}"
     }
   }
 }
